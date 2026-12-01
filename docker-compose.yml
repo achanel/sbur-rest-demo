@@ -1,0 +1,24 @@
+# Хранилища главы 6 для локального запуска.
+# Образы тянутся из Docker Hub, поэтому нужен доступ к нему:
+#   docker compose up -d
+#   ./mvnw spring-boot:run
+# Логин/пароль Neo4j должны совпадать с spring.neo4j.authentication.*
+# в src/main/resources/application.properties.
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+
+  neo4j:
+    image: neo4j:5
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/secret

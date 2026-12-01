@@ -1,0 +1,167 @@
+# Запросы главы 6: Redis (два подхода), MongoDB и Neo4j.
+# Сначала подними хранилища и запусти приложение:
+#   docker compose up -d     (образы тянутся из Docker Hub)
+#   ./mvnw spring-boot:run
+# Если хранилище не запущено, соответствующий запрос вернёт 500.
+
+@host = http://localhost:8080
+
+### 1. Redis на RedisTemplate: создание
+POST {{host}}/redis/template/coffees
+Content-Type: application/json
+
+{
+  "name": "Template Kaffa"
+}
+
+> {%
+    client.test("201 и сгенерированный id", function () {
+        client.assert(response.status === 201, "ожидали 201, получили " + response.status);
+        client.assert(response.body.name === "Template Kaffa", "имя не совпало");
+    });
+    client.global.set("templateId", response.body.id);
+%}
+
+### 2. Redis на RedisTemplate: созданный кофе виден в списке
+GET {{host}}/redis/template/coffees
+
+> {%
+    client.test("200 и кофе из шага 1 в списке", function () {
+        client.assert(response.status === 200, "ожидали 200, получили " + response.status);
+        var id = client.global.get("templateId");
+        client.assert(response.body.some(function (c) { return c.id === id; }),
+                "кофе " + id + " не найден в списке");
+    });
+%}
+
+### 3. Redis через репозиторий: создание
+POST {{host}}/redis/coffees
+Content-Type: application/json
+
+{
+  "name": "Repository Kaffa"
+}
+
+> {%
+    client.test("201 и сгенерированный id", function () {
+        client.assert(response.status === 201, "ожидали 201, получили " + response.status);
+        client.assert(response.body.name === "Repository Kaffa", "имя не совпало");
+    });
+    client.global.set("redisId", response.body.id);
+%}
+
+### 4. Redis через репозиторий: чтение по id
+GET {{host}}/redis/coffees/{{redisId}}
+
+> {%
+    client.test("200 и сохранённое имя", function () {
+        client.assert(response.status === 200, "ожидали 200, получили " + response.status);
+        client.assert(response.body.name === "Repository Kaffa", "имя не совпало");
+    });
+%}
+
+### 5. Redis через репозиторий: удаление
+DELETE {{host}}/redis/coffees/{{redisId}}
+
+> {%
+    client.test("204", function () {
+        client.assert(response.status === 204, "ожидали 204, получили " + response.status);
+    });
+%}
+
+### 6. Redis через репозиторий: после удаления 404
+GET {{host}}/redis/coffees/{{redisId}}
+
+> {%
+    client.test("404", function () {
+        client.assert(response.status === 404, "ожидали 404, получили " + response.status);
+    });
+%}
+
+### 7. MongoDB: создание
+POST {{host}}/mongo/coffees
+Content-Type: application/json
+
+{
+  "name": "Mongo Kaffa"
+}
+
+> {%
+    client.test("201 и сгенерированный id", function () {
+        client.assert(response.status === 201, "ожидали 201, получили " + response.status);
+        client.assert(response.body.name === "Mongo Kaffa", "имя не совпало");
+    });
+    client.global.set("mongoId", response.body.id);
+%}
+
+### 8. MongoDB: чтение по id
+GET {{host}}/mongo/coffees/{{mongoId}}
+
+> {%
+    client.test("200 и сохранённое имя", function () {
+        client.assert(response.status === 200, "ожидали 200, получили " + response.status);
+        client.assert(response.body.name === "Mongo Kaffa", "имя не совпало");
+    });
+%}
+
+### 9. MongoDB: удаление
+DELETE {{host}}/mongo/coffees/{{mongoId}}
+
+> {%
+    client.test("204", function () {
+        client.assert(response.status === 204, "ожидали 204, получили " + response.status);
+    });
+%}
+
+### 10. MongoDB: после удаления 404
+GET {{host}}/mongo/coffees/{{mongoId}}
+
+> {%
+    client.test("404", function () {
+        client.assert(response.status === 404, "ожидали 404, получили " + response.status);
+    });
+%}
+
+### 11. Neo4j: создание
+POST {{host}}/neo/coffees
+Content-Type: application/json
+
+{
+  "name": "Neo4j Kaffa"
+}
+
+> {%
+    client.test("201 и сгенерированный id", function () {
+        client.assert(response.status === 201, "ожидали 201, получили " + response.status);
+        client.assert(response.body.name === "Neo4j Kaffa", "имя не совпало");
+    });
+    client.global.set("neoId", response.body.id);
+%}
+
+### 12. Neo4j: чтение по id
+GET {{host}}/neo/coffees/{{neoId}}
+
+> {%
+    client.test("200 и сохранённое имя", function () {
+        client.assert(response.status === 200, "ожидали 200, получили " + response.status);
+        client.assert(response.body.name === "Neo4j Kaffa", "имя не совпало");
+    });
+%}
+
+### 13. Neo4j: удаление
+DELETE {{host}}/neo/coffees/{{neoId}}
+
+> {%
+    client.test("204", function () {
+        client.assert(response.status === 204, "ожидали 204, получили " + response.status);
+    });
+%}
+
+### 14. Neo4j: после удаления 404
+GET {{host}}/neo/coffees/{{neoId}}
+
+> {%
+    client.test("404", function () {
+        client.assert(response.status === 404, "ожидали 404, получили " + response.status);
+    });
+%}
