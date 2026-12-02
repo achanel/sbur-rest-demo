@@ -1,6 +1,5 @@
 package com.thehecklers.sburrestdemo.neo4j;
 
-import com.thehecklers.sburrestdemo.CoffeeRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -26,11 +25,6 @@ class NeoCoffeeControllerTests {
 
     @Autowired
     private MockMvc mvc;
-
-    // @SpringBootApplication создаёт CommandLineRunner seedCoffees, которому нужен
-    // репозиторий JPA: в MVC-срезе его тоже приходится подменять.
-    @MockitoBean
-    private CoffeeRepository coffeeRepository;
 
     @MockitoBean
     private NeoCoffeeRepository coffees;
@@ -81,6 +75,17 @@ class NeoCoffeeControllerTests {
                 .andExpect(status().isBadRequest());
 
         verify(coffees, never()).save(any(NeoCoffee.class));
+    }
+
+    @Test
+    void deleteCoffeeRemovesExistingCoffee() throws Exception {
+        NeoCoffee coffee = new NeoCoffee("id-1", "Kaffa");
+        given(coffees.findById("id-1")).willReturn(Optional.of(coffee));
+
+        mvc.perform(delete("/neo/coffees/{id}", "id-1"))
+                .andExpect(status().isNoContent());
+
+        verify(coffees).delete(coffee);
     }
 
     @Test

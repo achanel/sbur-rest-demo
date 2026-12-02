@@ -1,6 +1,5 @@
 package com.thehecklers.sburrestdemo.redis;
 
-import com.thehecklers.sburrestdemo.CoffeeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +14,11 @@ import java.util.Set;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -29,16 +31,10 @@ class RedisCoffeeTemplateControllerTests {
     @Autowired
     private MockMvc mvc;
 
-    // @SpringBootApplication создаёт CommandLineRunner seedCoffees, которому нужен
-    // репозиторий JPA: в MVC-срезе его тоже приходится подменять.
-    @MockitoBean
-    private CoffeeRepository coffeeRepository;
-
     @MockitoBean
     private RedisOperations<String, RedisCoffee> redis;
 
-    @MockitoBean
-    private ValueOperations<String, RedisCoffee> values;
+    private final ValueOperations<String, RedisCoffee> values = mock(ValueOperations.class);
 
     @BeforeEach
     void setUp() {
@@ -77,5 +73,7 @@ class RedisCoffeeTemplateControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"\"}"))
                 .andExpect(status().isBadRequest());
+
+        verify(values, never()).set(anyString(), any(RedisCoffee.class));
     }
 }

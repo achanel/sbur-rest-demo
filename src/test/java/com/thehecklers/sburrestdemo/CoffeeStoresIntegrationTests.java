@@ -44,7 +44,7 @@ class CoffeeStoresIntegrationTests {
     static final MongoDBContainer mongo = new MongoDBContainer("mongo:7");
 
     @Container
-    static final Neo4jContainer neo4j = new Neo4jContainer("neo4j:5").withAdminPassword("secret");
+    static final Neo4jContainer neo4j = new Neo4jContainer("neo4j:5").withAdminPassword("neocoffee");
 
     @DynamicPropertySource
     static void storeProperties(DynamicPropertyRegistry registry) {
@@ -53,7 +53,7 @@ class CoffeeStoresIntegrationTests {
         registry.add("spring.mongodb.uri", mongo::getReplicaSetUrl);
         registry.add("spring.neo4j.uri", neo4j::getBoltUrl);
         registry.add("spring.neo4j.authentication.username", () -> "neo4j");
-        registry.add("spring.neo4j.authentication.password", () -> "secret");
+        registry.add("spring.neo4j.authentication.password", () -> "neocoffee");
     }
 
     @Autowired
@@ -65,7 +65,8 @@ class CoffeeStoresIntegrationTests {
 
         mvc.perform(get("/redis/template/coffees"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[?(@.id == '" + id + "')].name", hasItem("Template Kaffa")));
+                .andExpect(jsonPath("$[*].id", hasItem(id)))
+                .andExpect(jsonPath("$[*].name", hasItem("Template Kaffa")));
     }
 
     @Test

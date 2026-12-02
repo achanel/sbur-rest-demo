@@ -1,6 +1,5 @@
 package com.thehecklers.sburrestdemo.redis;
 
-import com.thehecklers.sburrestdemo.CoffeeRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -26,11 +25,6 @@ class RedisCoffeeControllerTests {
 
     @Autowired
     private MockMvc mvc;
-
-    // @SpringBootApplication создаёт CommandLineRunner seedCoffees, которому нужен
-    // репозиторий JPA: в MVC-срезе его тоже приходится подменять.
-    @MockitoBean
-    private CoffeeRepository coffeeRepository;
 
     @MockitoBean
     private RedisCoffeeRepository coffees;

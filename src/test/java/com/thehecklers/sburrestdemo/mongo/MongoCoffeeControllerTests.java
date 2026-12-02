@@ -1,6 +1,5 @@
 package com.thehecklers.sburrestdemo.mongo;
 
-import com.thehecklers.sburrestdemo.CoffeeRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -27,11 +26,6 @@ class MongoCoffeeControllerTests {
     @Autowired
     private MockMvc mvc;
 
-    // @SpringBootApplication создаёт CommandLineRunner seedCoffees, которому нужен
-    // репозиторий JPA: в MVC-срезе его тоже приходится подменять.
-    @MockitoBean
-    private CoffeeRepository coffeeRepository;
-
     @MockitoBean
     private MongoCoffeeRepository coffees;
 
@@ -46,6 +40,16 @@ class MongoCoffeeControllerTests {
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").value("id-1"))
                 .andExpect(jsonPath("$[1].name").value("Café Cereza"));
+    }
+
+    @Test
+    void getCoffeeByIdReturnsFoundCoffee() throws Exception {
+        given(coffees.findById("id-1")).willReturn(Optional.of(new MongoCoffee("id-1", "Kaffa")));
+
+        mvc.perform(get("/mongo/coffees/{id}", "id-1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("id-1"))
+                .andExpect(jsonPath("$.name").value("Kaffa"));
     }
 
     @Test

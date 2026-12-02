@@ -19,6 +19,9 @@ import java.util.Objects;
  * Здесь в одном Redis рядом лежат хэши репозитория ("coffees:&lt;id&gt;"), поэтому
  * template-ключи получают свой префикс — иначе opsForValue() наткнётся на hash
  * и вернёт ошибку WRONGTYPE.
+ *
+ * Упрощение из книги: список читается через KEYS, который блокирует Redis на время
+ * обхода. Для учебного примера это допустимо, в реальном сервисе нужен SCAN.
  */
 @RestController
 @RequestMapping("/redis/template/coffees")
