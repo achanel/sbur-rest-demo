@@ -1,10 +1,19 @@
-# Хранилища главы 6 для локального запуска.
+# Хранилища главы 6 и брокер главы 7 для локального запуска.
 # Образы тянутся из Docker Hub, поэтому нужен доступ к нему:
 #   docker compose up -d
 #   ./mvnw spring-boot:run
+# Для живой WebSocket-ленты включите профиль messaging:
+#   SPRING_PROFILES_ACTIVE=messaging ./mvnw spring-boot:run
 # Логин/пароль Neo4j должны совпадать с spring.neo4j.authentication.*
 # в src/main/resources/application.properties.
 services:
+  rabbitmq:
+    # Брокер для обмена сообщениями главы 7. Приложение подключается к нему,
+    # только если запущено с профилем messaging.
+    image: rabbitmq:4-alpine
+    ports:
+      - "5672:5672"
+
   redis:
     image: redis:7-alpine
     ports:

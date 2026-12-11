@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Живая лента кофе</title>
+    <script type="text/javascript">
+        var scheme = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+        var socket = new WebSocket(scheme + window.location.host + '/ws');
+
+        socket.onopen = function () {
+            document.getElementById('status').textContent = 'Соединение открыто, ждём данные…';
+        };
+
+        socket.onmessage = function (message) {
+            var coffees;
+            try {
+                coffees = JSON.parse(message.data);
+            } catch (e) {
+                // Входящее сообщение может быть произвольным текстом от другого клиента.
+                document.getElementById('status').textContent = message.data;
+                return;
+            }
+
+            var body = document.getElementById('coffees');
+            body.replaceChildren();
+
+            coffees.forEach(function (coffee) {
+                var row = document.createElement('tr');
+                var id = document.createElement('td');
+                var name = document.createElement('td');
+                id.textContent = coffee.id;
+                name.textContent = coffee.name;
+                row.append(id, name);
+                body.append(row);
+            });
+
+            document.getElementById('status').textContent =
+                'Сортов кофе: ' + coffees.length + ', обновлено ' + new Date().toLocaleTimeString();
+        };
+
+        socket.onclose = function () {
+            document.getElementById('status').textContent = 'Соединение закрыто.';
+        };
+    </script>
+</head>
+<body>
+<h1>Живая лента кофе</h1>
+<p id="status">Подключение…</p>
+
+<table border="1" cellpadding="4">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Название</th>
+    </tr>
+    </thead>
+    <tbody id="coffees"></tbody>
+</table>
+
+<p><a href="/">На главную</a></p>
+</body>
+</html>

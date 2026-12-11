@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Кофе в H2</title>
+</head>
+<body>
+<script type="text/javascript">
+    // Как positions.html из книги: страница перезапрашивается каждые 5 секунд.
+    window.setTimeout(function () {
+        window.location.reload();
+    }, 5000);
+</script>
+
+<h1>Кофе в H2</h1>
+
+<p th:if="${#lists.isEmpty(coffees)}">Пока ни одного сорта нет.</p>
+
+<table th:unless="${#lists.isEmpty(coffees)}" border="1" cellpadding="4">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Название</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="coffee : ${coffees}">
+        <td th:text="${coffee.id}"></td>
+        <td th:text="${coffee.name}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<p><a th:href="@{/}">На главную</a></p>
+</body>
+</html>

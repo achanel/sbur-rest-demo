@@ -1,0 +1,44 @@
+# Запросы главы 7: Spring MVC + Thymeleaf, WebSocket и обмен сообщениями.
+# Запусти приложение (SburrestdemoApplication), затем жми ▶ у запроса
+# или «Run All Requests in File».
+#
+# Для живой WebSocket-ленты дополнительно подними RabbitMQ и включи профиль:
+#   docker compose up -d rabbitmq
+#   SPRING_PROFILES_ACTIVE=messaging ./mvnw spring-boot:run
+# Затем открой http://localhost:8080/wscoffees.html в браузере.
+
+@host = http://localhost:8080
+
+### 1. Главная страница со ссылками на шаблон и WebSocket
+GET {{host}}/
+
+> {%
+    client.test("200 и обе ссылки", function () {
+        client.assert(response.status === 200, "ожидали 200, получили " + response.status);
+        client.assert(response.body.includes("/coffeepage"), "нет ссылки на /coffeepage");
+        client.assert(response.body.includes("/wscoffees.html"), "нет ссылки на WebSocket-страницу");
+    });
+%}
+
+### 2. Серверный шаблон Thymeleaf со списком кофе из H2
+GET {{host}}/coffeepage
+
+> {%
+    client.test("200, таблица и сорт из CoffeeSeeder", function () {
+        client.assert(response.status === 200, "ожидали 200, получили " + response.status);
+        client.assert(response.body.includes("<table"), "таблица не отрисована");
+        client.assert(response.body.includes("Café Cereza"), "нет сорта из CoffeeSeeder");
+        client.assert(response.body.includes("setTimeout"), "нет автообновления страницы");
+    });
+%}
+
+### 3. Статическая страница WebSocket-ленты
+GET {{host}}/wscoffees.html
+
+> {%
+    client.test("200 и подключение к /ws", function () {
+        client.assert(response.status === 200, "ожидали 200, получили " + response.status);
+        client.assert(response.body.includes("new WebSocket"), "нет клиента WebSocket");
+        client.assert(response.body.includes("/ws"), "нет подключения к /ws");
+    });
+%}
